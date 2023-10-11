@@ -1,8 +1,10 @@
 use super::one::Web3Rpc;
 use crate::errors::{Web3ProxyError, Web3ProxyErrorContext, Web3ProxyResult};
-use crate::frontend::authorization::{Authorization, AuthorizationType, Web3Request};
+use crate::frontend::authorization::{Authorization, AuthorizationType};
 use crate::globals::{global_db_conn, DB_CONN};
-use crate::jsonrpc::{self, JsonRpcErrorData, JsonRpcResultData, ResponsePayload};
+use crate::jsonrpc::{
+    self, JsonRpcErrorData, JsonRpcResultData, ResponsePayload, ValidatedRequest,
+};
 use anyhow::Context;
 use chrono::Utc;
 use derive_more::From;
@@ -37,7 +39,7 @@ pub enum OpenRequestResult {
 /// Make RPC requests through this handle and drop it when you are done.
 /// Opening this handle checks rate limits. Developers, try to keep opening a handle and using it as close together as possible
 pub struct OpenRequestHandle {
-    web3_request: Arc<Web3Request>,
+    web3_request: Arc<ValidatedRequest>,
     error_handler: RequestErrorHandler,
     rpc: Arc<Web3Rpc>,
 }
@@ -149,7 +151,7 @@ impl Drop for OpenRequestHandle {
 
 impl OpenRequestHandle {
     pub async fn new(
-        web3_request: Arc<Web3Request>,
+        web3_request: Arc<ValidatedRequest>,
         rpc: Arc<Web3Rpc>,
         error_handler: Option<RequestErrorHandler>,
     ) -> Self {
